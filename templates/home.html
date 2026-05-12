@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Government Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header text-center">
+        <h1 class="display-5 fw-bold"><i class="bi bi-fuel-pump me-3"></i>Government Fuel Management System</h1>
+        <p class="lead mb-0">Efficiently manage departmental vehicle trips, driver assignments, and fuel tracking.</p>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-5">
+                    <div class="stat-icon primary mx-auto mb-3">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <h4>My Dashboard</h4>
+                    <p class="text-muted">Access your personalized dashboard to manage your activities.</p>
+                    <a href="{{ user.get_dashboard_url }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-2"></i>Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-5">
+                    <div class="stat-icon success mx-auto mb-3">
+                        <i class="bi bi-plus-circle"></i>
+                    </div>
+                    <h4>Quick Actions</h4>
+                    <p class="text-muted">Perform common actions based on your role.</p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        {% if user.role == 'passenger' %}
+                        <a href="{% url 'trip_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>New Trip Request
+                        </a>
+                        {% endif %}
+                        {% if user.role == 'admin' %}
+                        <a href="{% url 'user_create' %}" class="btn btn-primary">
+                            <i class="bi bi-person-plus me-2"></i>Add User
+                        </a>
+                        <a href="{% url 'department_create' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-building-add me-2"></i>Add Department
+                        </a>
+                        {% endif %}
+                        {% if user.role == 'helpdesk' %}
+                        <a href="{% url 'helpdesk_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-headset me-2"></i>Manage Tickets
+                        </a>
+                        {% endif %}
+                        {% if user.role == 'driver' %}
+                        <a href="{% url 'driver_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-car-front me-2"></i>My Assignments
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body p-4">
+                    <div class="stat-icon primary mx-auto mb-3">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <h5>Submit Trip Requests</h5>
+                    <p class="text-muted small">Government employees can easily submit travel requests to their department.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body p-4">
+                    <div class="stat-icon success mx-auto mb-3">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h5>Helpdesk Management</h5>
+                    <p class="text-muted small">Department helpdesk staff review and assign drivers to approved trips.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body p-4">
+                    <div class="stat-icon info mx-auto mb-3">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <h5>Driver Tracking</h5>
+                    <p class="text-muted small">Track trip progress, fuel consumption, and vehicle assignments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-5">
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg me-3">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-person-plus me-2"></i>Register as Passenger
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

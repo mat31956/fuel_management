@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Trip Requests - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-ticket-perforated me-2"></i>Trip Requests</h3>
+            <p class="text-muted mb-0">View and manage all trip requests</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if user.role == 'admin' or user.role == 'helpdesk' %}
+            <button type="button" id="print-selected" class="btn btn-outline-dark">
+                <i class="bi bi-printer me-2"></i>Print Selected
+            </button>
+            {% endif %}
+            {% if user.role == 'passenger' or user.role == 'admin' %}
+            <a href="{% url 'trip_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Request
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="search" class="form-control" placeholder="Ticket #, destination, purpose..." value="{{ search|default:'' }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Status</label>
+                    <select name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Priority</label>
+                    <select name="priority" class="form-control">
+                        <option value="">All Priorities</option>
+                        {% for value, label in priority_choices %}
+                        <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive table-scroll">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            {% if user.role == 'admin' or user.role == 'helpdesk' %}
+                            <th style="width: 44px;">
+                                <input type="checkbox" class="form-check-input" id="select-all" aria-label="Select all tickets">
+                            </th>
+                            {% endif %}
+                            <th>Ticket #</th>
+                            <th>Passenger</th>
+                            <th>Department</th>
+                            <th>Destination</th>
+                            <th>Date Needed</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Driver</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trip in page_obj %}
+                        <tr>
+                            {% if user.role == 'admin' or user.role == 'helpdesk' %}
+                            <td>
+                                <input type="checkbox" class="form-check-input trip-select" value="{{ trip.pk }}" aria-label="Select {{ trip.ticket_number }}">
+                            </td>
+                            {% endif %}
+                            <td>
+                                <a href="{% url 'trip_detail' trip.pk %}" class="ticket-number text-decoration-none">{{ trip.ticket_number }}</a>
+                            </td>
+                            <td>{{ trip.passenger.get_full_name|default:trip.passenger.username }}</td>
+                            <td>{{ trip.department }}</td>
+                            <td>{{ trip.destination }}</td>
+                            <td>{{ trip.date_needed|date:"M d, Y H:i" }}</td>
+                            <td><span class="badge priority-{{ trip.priority }}">{{ trip.get_priority_display }}</span></td>
+                            <td><span class="badge status-{{ trip.status }}">{{ trip.get_status_display }}</span></td>
+                            <td>
+                                {% if trip.assigned_driver %}
+                                    {{ trip.assigned_driver.get_full_name|default:trip.assigned_driver.username }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'trip_detail' trip.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if user.role == 'admin' or user.role == 'helpdesk' %}10{% else %}9{% endif %}" class="text-center text-muted py-4">No trip requests found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}">Previous</a></li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if user.role == 'admin' or user.role == 'helpdesk' %}
+<script>
+    (function () {
+        const printButton = document.getElementById('print-selected');
+        const selectAll = document.getElementById('select-all');
+
+        function selectedIds() {
+            return Array.from(document.querySelectorAll('.trip-select:checked')).map(cb => cb.value);
+        }
+
+        if (selectAll) {
+            selectAll.addEventListener('change', function () {
+                const checked = selectAll.checked;
+                document.querySelectorAll('.trip-select').forEach(cb => { cb.checked = checked; });
+            });
+        }
+
+        if (printButton) {
+            printButton.addEventListener('click', function () {
+                const ids = selectedIds();
+                if (!ids.length) {
+                    alert('Select at least one ticket to print.');
+                    return;
+                }
+                const url = `{% url 'trip_print' %}?ids=${encodeURIComponent(ids.join(','))}&autoprint=1`;
+                window.open(url, '_blank', 'noopener');
+            });
+        }
+    })();
+</script>
+{% endif %}
+{% endblock %}

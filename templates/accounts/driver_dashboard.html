@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Driver Dashboard - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-car-front me-2"></i>Driver Dashboard</h3>
+            <p class="text-muted mb-0">Manage your trip assignments and update trip progress</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <h5 class="mb-3 fw-bold"><i class="bi bi-lightning-charge me-2 text-warning"></i>Active Trips</h5>
+            {% if active_trips %}
+                <div class="row g-4">
+                    {% for assignment in active_trips %}
+                    <div class="col-12">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <span class="fw-bold"><i class="bi bi-ticket-perforated me-2"></i>{{ assignment.trip_request.ticket_number }}</span>
+                                <span class="badge bg-light text-primary">{{ assignment.get_status_display }}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-geo-alt me-2 text-danger"></i>Destination:</strong>
+                                    {{ assignment.trip_request.destination }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-person me-2 text-primary"></i>Passenger:</strong>
+                                    {{ assignment.trip_request.passenger.get_full_name|default:assignment.trip_request.passenger.username }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-calendar me-2 text-info"></i>Day of Travel:</strong>
+                                    {{ assignment.trip_request.date_needed|date:"M d, Y H:i" }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-box-arrow-in-right me-2 text-success"></i>Pickup:</strong>
+                                    {{ assignment.trip_request.pickup_location }}
+                                </div>
+                                {% if assignment.trip_request.special_requests %}
+                                <div class="mb-3">
+                                    <strong><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Special Requests:</strong>
+                                    <p class="mb-0 text-muted">{{ assignment.trip_request.special_requests }}</p>
+                                </div>
+                                {% endif %}
+                                <a href="{% url 'trip_detail' assignment.trip_request.pk %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right-circle me-2"></i>Update Progress
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-muted">No active trips for today.</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-6">
+            <h5 class="mb-3 fw-bold"><i class="bi bi-calendar2-week me-2 text-info"></i>Upcoming Trips</h5>
+            {% if upcoming_trips %}
+                <div class="row g-4">
+                    {% for assignment in upcoming_trips %}
+                    <div class="col-12">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                                <span class="fw-bold"><i class="bi bi-ticket-perforated me-2"></i>{{ assignment.trip_request.ticket_number }}</span>
+                                <span class="badge bg-light text-info">{{ assignment.get_status_display }}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-geo-alt me-2 text-danger"></i>Destination:</strong>
+                                    {{ assignment.trip_request.destination }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-person me-2 text-primary"></i>Passenger:</strong>
+                                    {{ assignment.trip_request.passenger.get_full_name|default:assignment.trip_request.passenger.username }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-calendar me-2 text-info"></i>Incoming Trip:</strong>
+                                    {{ assignment.trip_request.date_needed|date:"M d, Y H:i" }}
+                                </div>
+                                <div class="mb-2">
+                                    <strong><i class="bi bi-box-arrow-in-right me-2 text-success"></i>Pickup:</strong>
+                                    {{ assignment.trip_request.pickup_location }}
+                                </div>
+                                <a href="{% url 'trip_detail' assignment.trip_request.pk %}" class="btn btn-info btn-sm text-white">
+                                    <i class="bi bi-eye me-2"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-muted">No upcoming trips.</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <h5 class="mb-3 fw-bold"><i class="bi bi-clock-history me-2"></i>Assignment History</h5>
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive table-scroll">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ticket #</th>
+                            <th>Destination</th>
+                            <th>Passenger</th>
+                            <th>Vehicle</th>
+                            <th>Status</th>
+                            <th>Fuel Used</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'trip_detail' assignment.trip_request.pk %}" class="ticket-number text-decoration-none">{{ assignment.trip_request.ticket_number }}</a>
+                            </td>
+                            <td>{{ assignment.trip_request.destination }}</td>
+                            <td>{{ assignment.trip_request.passenger.get_full_name|default:assignment.trip_request.passenger.username }}</td>
+                            <td>{{ assignment.vehicle|default:"-" }}</td>
+                            <td>
+                                <span class="badge status-{{ assignment.status }}">{{ assignment.get_status_display }}</span>
+                            </td>
+                            <td>{{ assignment.fuel_used|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'trip_detail' assignment.trip_request.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No assignments yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

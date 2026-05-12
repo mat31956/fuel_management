@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2"></i>Administrator Dashboard</h3>
+            <p class="text-muted mb-0">Overview of the entire fuel management system</p>
+        </div>
+        <a href="{% url 'user_create' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Add User
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon primary me-3">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ stats.total_users }}</h4>
+                        <small class="text-muted">Total Users</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon success me-3">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ stats.total_departments }}</h4>
+                        <small class="text-muted">Departments</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon warning me-3">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ stats.total_tickets }}</h4>
+                        <small class="text-muted">Total Trip Requests</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon info me-3">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">{{ stats.available_drivers }}/{{ stats.total_drivers }}</h4>
+                        <small class="text-muted">Available Drivers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trip Status Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h3 class="text-warning fw-bold mb-0">{{ stats.pending_tickets }}</h3>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h3 class="text-info fw-bold mb-0">{{ stats.approved_tickets }}</h3>
+                    <small class="text-muted">Approved</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h3 class="text-primary fw-bold mb-0">{{ stats.completed_trips }}</h3>
+                    <small class="text-muted">Completed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Departments -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i>Departments</h5>
+                    <a href="{% url 'department_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive table-scroll">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th class="text-center">Users</th>
+                                    <th class="text-center">Tickets</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in departments %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'department_detail' dept.pk %}" class="text-decoration-none fw-medium">{{ dept.name }}</a>
+                                        <div class="small text-muted">{{ dept.code }}</div>
+                                    </td>
+                                    <td class="text-center">{{ dept.user_count }}</td>
+                                    <td class="text-center">{{ dept.ticket_count }}</td>
+                                    <td>
+                                        {% if dept.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No departments found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tickets -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-ticket-perforated me-2"></i>Recent Trip Requests</h5>
+                    <a href="{% url 'trip_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive table-scroll">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ticket</th>
+                                    <th>Passenger</th>
+                                    <th>Destination</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in recent_tickets %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'trip_detail' ticket.pk %}" class="ticket-number text-decoration-none">{{ ticket.ticket_number }}</a>
+                                    </td>
+                                    <td>{{ ticket.passenger.get_full_name|default:ticket.passenger.username }}</td>
+                                    <td>{{ ticket.destination }}</td>
+                                    <td>
+                                        <span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No trip requests yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

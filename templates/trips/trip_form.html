@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>{{ title }}</h4>
+                    <p class="text-muted mb-0">Fill in the details for your trip request</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label">Destination *</label>
+                            {{ form.destination }}
+                            {% if form.destination.errors %}
+                            <div class="text-danger small">{{ form.destination.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Purpose *</label>
+                            {{ form.purpose }}
+                            {% if form.purpose.errors %}
+                            <div class="text-danger small">{{ form.purpose.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Pickup Location *</label>
+                                {{ form.pickup_location }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date & Time Needed *</label>
+                                {{ form.date_needed }}
+                                {% if form.date_needed.errors %}
+                                <div class="text-danger small">{{ form.date_needed.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estimated Duration</label>
+                                {{ form.estimated_duration }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Number of Passengers *</label>
+                                {{ form.num_passengers }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Special Requests</label>
+                            {{ form.special_requests }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            {{ form.priority }}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>Submit Request
+                            </button>
+                            <a href="{{ user.get_dashboard_url }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

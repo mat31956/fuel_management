@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ department.name }} - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'department_list' %}">Departments</a></li>
+            <li class="breadcrumb-item active">{{ department.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">{{ department.name }}</h3>
+            <p class="text-muted mb-0">{{ department.code }} | {{ department.location|default:"No location set" }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'department_update' department.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-2"></i>Edit
+            </a>
+            <a href="{% url 'department_delete' department.pk %}" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-2"></i>Delete
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card primary text-center">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0">{{ stats.staff_count }}</h4>
+                    <small class="text-muted">Total Staff</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card success text-center">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0">{{ stats.driver_count }}</h4>
+                    <small class="text-muted">Drivers</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card info text-center">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0">{{ stats.helpdesk_count }}</h4>
+                    <small class="text-muted">Helpdesk</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card stat-card warning text-center">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0">{{ stats.ticket_count }}</h4>
+                    <small class="text-muted">Trip Requests</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Staff -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-people me-2"></i>Department Staff</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for person in staff %}
+                                <tr>
+                                    <td>{{ person.get_full_name|default:person.username }}</td>
+                                    <td><span class="badge bg-secondary">{{ person.get_role_display }}</span></td>
+                                    <td>{{ person.phone|default:"-" }}</td>
+                                    <td>
+                                        {% if person.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center text-muted py-4">No staff members</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tickets -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-ticket-perforated me-2"></i>Recent Tickets</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ticket</th>
+                                    <th>Passenger</th>
+                                    <th>Destination</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in tickets %}
+                                <tr>
+                                    <td><a href="{% url 'trip_detail' ticket.pk %}" class="ticket-number text-decoration-none">{{ ticket.ticket_number }}</a></td>
+                                    <td>{{ ticket.passenger.get_full_name|default:ticket.passenger.username }}</td>
+                                    <td>{{ ticket.destination }}</td>
+                                    <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center text-muted py-4">No trip requests</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

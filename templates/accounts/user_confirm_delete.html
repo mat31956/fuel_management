@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete User - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body text-center p-5">
+                    <div class="text-danger mb-3">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="fw-bold">Delete User</h4>
+                    <p class="text-muted">
+                        Are you sure you want to delete <strong>{{ object.get_full_name|default:object.username }}</strong>?
+                        This action cannot be undone.
+                    </p>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="bi bi-trash me-2"></i>Delete
+                        </button>
+                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

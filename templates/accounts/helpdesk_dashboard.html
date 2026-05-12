@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Helpdesk Dashboard - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-headset me-2"></i>Helpdesk Dashboard</h3>
+            <p class="text-muted mb-0">
+                {% if department %}{{ department.name }}{% else %}All Departments{% endif %}
+            </p>
+        </div>
+        <a href="{% url 'trip_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-list-ul me-2"></i>All Tickets
+        </a>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card primary">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0">{{ stats.total_tickets }}</h4>
+                    <small class="text-muted">Total</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card warning">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0 text-warning">{{ stats.pending }}</h4>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card info">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0 text-info">{{ stats.approved }}</h4>
+                    <small class="text-muted">Approved</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card primary">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0 text-primary">{{ stats.in_progress }}</h4>
+                    <small class="text-muted">In Progress</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card success">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0 text-success">{{ stats.completed }}</h4>
+                    <small class="text-muted">Completed</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <div class="card text-center stat-card danger">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-0 text-danger">{{ stats.cancelled }}</h4>
+                    <small class="text-muted">Cancelled</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Tickets Table -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-ticket-perforated me-2"></i>Trip Requests</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive table-scroll">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ticket #</th>
+                            <th>Passenger</th>
+                            <th>Destination</th>
+                            <th>Date Needed</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned Driver</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'trip_detail' ticket.pk %}" class="ticket-number text-decoration-none">{{ ticket.ticket_number }}</a>
+                            </td>
+                            <td>{{ ticket.passenger.get_full_name|default:ticket.passenger.username }}</td>
+                            <td>{{ ticket.destination }}</td>
+                            <td>{{ ticket.date_needed|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+                            </td>
+                            <td>
+                                <span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                            </td>
+                            <td>
+                                {% if ticket.assigned_driver %}
+                                    {{ ticket.assigned_driver.get_full_name|default:ticket.assigned_driver.username }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'trip_detail' ticket.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No trip requests found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

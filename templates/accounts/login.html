@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Fuel Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <div class="stat-icon primary mx-auto mb-3">
+                        <i class="bi bi-fuel-pump"></i>
+                    </div>
+                    <h4 class="fw-bold">Welcome Back</h4>
+                    <p class="text-muted small">Sign in to your account</p>
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </button>
+                    </div>
+                </form>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-0 text-muted">Don't have an account?</p>
+                    <a href="{% url 'register' %}" class="text-decoration-none">Register as Passenger</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
